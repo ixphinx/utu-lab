@@ -1,0 +1,5 @@
+{
+  "nombre": "Demo Node",
+  "runtime": "node",
+  "db": "postgres"
+}

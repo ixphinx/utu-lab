@@ -1,0 +1,57 @@
+services:
+  app:
+    build: .
+    container_name: utu-app
+    ports:
+      - "8080:80"
+    environment:
+      PGHOST: postgres
+      PGDATABASE: utulab
+      PGUSER: postgres
+      PGPASSWORD: utupass
+      MONGO_ROOT_USER: root
+      MONGO_ROOT_PASSWORD: utupass
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      # Ruta ABSOLUTA del storage vista desde Windows (host, puede ser otro disco).
+      # Docker Desktop la usa para montar el código de los alumnos en sus contenedores.
+      STORAGE_HOST_PATH: ${STORAGE_HOST_PATH:-D:/utu-lab/storage}
+    volumes:
+      # Socket de Docker: la plataforma crea contenedores "hermanos" para los alumnos
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${STORAGE_HOST_PATH:-D:/utu-lab/storage}:/var/www/storage
+    depends_on:
+      - postgres
+      - mongo
+    networks:
+      - utu-net
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: utu-postgres
+    environment:
+      POSTGRES_DB: utulab
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: utupass
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - utu-net
+
+  mongo:
+    image: mongo:7
+    container_name: utu-mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: utupass
+    volumes:
+      - mongodata:/data/db
+    networks:
+      - utu-net
+
+volumes:
+  pgdata:
+  mongodata:
+
+networks:
+  utu-net:
+    name: utu-net
